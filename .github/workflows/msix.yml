@@ -82,7 +82,10 @@ jobs:
           if ($tag -match '(\d+)\.(\d+)\.(\d+)') {
             $v = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
           } else {
-            $v = "2.0.${{ github.run_number }}.0"
+            # met de hand gestart: versie uit de code, zodat ze hoger is dan die in de Store
+            $line = Select-String -Path "vr_starter.pyw" -Pattern '^APP_VERSION = "(.+)"' | Select-Object -First 1
+            if (-not $line) { Write-Error "APP_VERSION niet gevonden in vr_starter.pyw"; exit 1 }
+            $v = "$($line.Matches[0].Groups[1].Value).0"
           }
           Write-Host "Versie: $v"
           "MSIX_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -109,12 +112,12 @@ jobs:
           Write-Host "Gebruik $($makeappx.FullName)"
 
           New-Item -ItemType Directory -Force "out" | Out-Null
-          & $makeappx.FullName pack /d $stage /p "out\VR-viewer-starter-$env:MSIX_VERSION.msix" /o
+          & $makeappx.FullName pack /d $stage /p "out\QR2VR-$env:MSIX_VERSION.msix" /o
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Pakket bewaren
         uses: actions/upload-artifact@v4
         with:
-          name: VR-viewer-starter-msix-${{ env.MSIX_VERSION }}
+          name: QR2VR-msix-${{ env.MSIX_VERSION }}
           path: out/*.msix
           if-no-files-found: error

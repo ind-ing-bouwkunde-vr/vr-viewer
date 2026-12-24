@@ -17,7 +17,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>VR-viewer starter</DisplayName>
+    <DisplayName>QR2VR</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -35,8 +35,8 @@
                  Executable="app\VRViewerStarter.exe"
                  EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="VR-viewer starter"
-        Description="Bekijk je bouwkundige constructies in VR op de Meta Quest."
+        DisplayName="QR2VR"
+        Description="Bekijk je bouwkundige modellen in VR of AR op je VR-bril, met één QR-code."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
