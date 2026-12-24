@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VR-viewer starter</title>
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="venster.css"></head>
-<body><div id="app">
+<body><div id="app" data-pane="modellen" data-fase="uit">
 <nav class="rail" aria-label="Onderdelen"><span class="pill"></span><div class="merk"><img src="logo.svg" alt="">VR-viewer starter</div>
 <button data-pane="modellen" data-i="vr" aria-current="page">Modellen</button><button data-pane="link" data-i="link">Soort link</button><button data-pane="hulp" data-i="vraag">Hulp</button>
 <div class="voet"><button id="afsluiten" data-i="close" hidden>Afsluiten</button><span id="versie"></span></div></nav>
-<main>
 <div id="update" hidden><p></p><button class="btn small" data-doe="pagina" data-arg='{"welke":"update"}'>Downloaden</button><button class="btn small ghost" data-doe="update_later">Later</button></div>
+<main>
 <section class="pane" id="pane-modellen"><header class="kop"><div><h1 id="mapnaam">Modellen</h1><p id="mappad" class="hint"></p></div><div class="rij"><button class="btn" data-doe="kies_map" data-i="folder">Kies map…</button><button class="btn ico" data-doe="vernieuw" data-i="again" aria-label="Vernieuwen" title="Vernieuwen"></button></div></header><div id="lijst" role="radiogroup" aria-label="Kies wat de QR-code opent"></div></section>
 <section class="pane" id="pane-link" hidden><header class="kop"><div><h1>Soort link</h1><p class="hint">Een VR-bril start VR alleen via een beveiligde link. De app maakt die voor je.</p></div></header><div id="soort"></div></section>
 <section class="pane" id="pane-hulp" hidden><header class="kop"><h1>Hulp</h1></header>
@@ -16,7 +16,7 @@
   vakwerkbrug
     vakwerkbrug-vr.html
     vakwerkbrug.glb
-  lokaal-110037-ar.html</pre><p>Zelf een pagina maken? Exporteer een tour uit Werftour of een zone uit Binnenwerk. Of vraag Claude: maak een WebXR-pagina die mijn model naam.glb toont op een Meta Quest.</p></details>
+  lokaal-110037-ar.html</pre><p>Zelf een pagina maken? Exporteer een tour uit Werftour of een zone uit Doorzicht. Of vraag Claude: maak een WebXR-pagina die mijn model naam.glb toont op een Meta Quest.</p></details>
 <details><summary>Samen kijken met de klas</summary><p>Modellen met een knop Samen laten de docent leiden. De studenten zien dezelfde stand en waar de docent naar wijst. Iedereen beweegt zelf.</p><ul><li>Docent: kies Samen, dan Ik ben de docent, en typ de docent-PIN.</li><li>Studenten: kies Samen, dan Ik ben student. Zet je Meteen in Samen aan, dan gebeurt dat vanzelf via de QR-code.</li></ul></details>
 <details><summary>Comfort en onderzoek</summary><p>Na een VR-sessie vraagt de viewer anoniem hoe je je voelde. De antwoorden komen in vr_log.csv in je map met modellen. Dat bestand opent in Excel.</p></details>
 <details><summary>Als er iets niet lukt</summary><ul><li><b>De snellink lukt niet.</b> Sommige schoolnetwerken blokkeren Cloudflare. Probeer de hotspot van je gsm, of kies een vaste link.</li><li><b>De bril vindt de pagina niet, net na Start.</b> Wacht een halve minuut en herlaad. Een nieuwe link heeft soms even tijd nodig.</li><li><b>Er verschijnt Visit Site.</b> Dat is normaal bij een gratis ngrok-account. Klik erop en ga verder.</li><li><b>De pagina blijft leeg.</b> Klik op Test op deze computer, druk op F12, kopieer de rode foutmelding en vraag Claude om het bestand te verbeteren.</li></ul></details>

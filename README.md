@@ -33,7 +33,7 @@ Is er een nieuwe versie, dan meldt de app dat zelf.
 - `vr_starter.pyw` doet het werk: webserver, tunnel, QR-code, Samen.
 - `venster/` is de interface (HTML, CSS, JavaScript). Ze draait op een aparte poort die enkel deze computer kan openen, met een sleutel per start. Via de link of QR-code kan niemand erbij.
 - Met [pywebview](https://pywebview.flowrl.com) (zit in de installatieversie) krijgt de app een eigen venster. Zonder pywebview opent Edge een venster zonder adresbalk.
-- Het lettertype Archivo valt onder de SIL Open Font License (`venster/OFL.txt`).
+- Het lettertype Figtree valt onder de SIL Open Font License (`venster/OFL.txt`).
 
 ---
 

@@ -42,8 +42,8 @@ function toon(s) {
 let meldT; function meld(t) { const m = $('#meld'); m.textContent = t; m.hidden = true; void m.offsetWidth; m.hidden = false; clearTimeout(meldT); meldT = setTimeout(() => m.hidden = true, 4500); }
 
 function lijst() {
-  if (!S.modellen.length) return zet('#lijst', `<div class="leeg">${S.map ? '<p>In deze map staan nog geen VR-pagina’s (.html). Zet er een in en ze verschijnt hier vanzelf.</p>' : ''}<button class="tile" data-doe="kies_map" data-fk="km">${vorm('map')}<span><b>${S.map ? 'Kies een andere map' : 'Kies je map met modellen'}</b><small>De app vindt ook modellen in submappen</small></span></button>${S.heeft_voorbeeld ? `<button class="tile" data-doe="voorbeeld" data-fk="vb">${vorm('brug')}<span><b>Probeer het voorbeeld</b><small>Een testbrug om te zien of alles werkt</small></span></button>` : ''}</div>`);
-  const rij = (rel, titel, plek, k) => `<button class="model" role="radio" aria-checked="${S.keuze === rel}" data-doe="kies" data-arg="${esc(JSON.stringify({ rel }))}" data-fk="${esc('m' + rel)}"><span class="vak">${vorm(k)}</span><span><b>${esc(titel)}</b><small>${esc(plek)}</small></span><i class="keus"></i></button>`;
+  if (!S.modellen.length) return zet('#lijst', `<div class="leeg">${S.map ? '<p>In deze map staan nog geen VR-pagina’s (.html). Zet er een in en ze verschijnt hier vanzelf.</p>' : ''}<button class="tile" data-doe="kies_map" data-fk="km"><i>${vorm('map')}</i><span><b>${S.map ? 'Kies een andere map' : 'Kies je map met modellen'}</b><small>De app vindt ook modellen in submappen</small></span></button>${S.heeft_voorbeeld ? `<button class="tile" data-doe="voorbeeld" data-fk="vb"><i>${vorm('brug')}</i><span><b>Probeer het voorbeeld</b><small>Een testbrug om te zien of alles werkt</small></span></button>` : ''}</div>`);
+  const rij = (rel, titel, plek, k) => `<button class="model${k === 'AR' ? ' ar' : ''}" role="radio" aria-checked="${S.keuze === rel}" data-doe="kies" data-arg="${esc(JSON.stringify({ rel }))}" data-fk="${esc('m' + rel)}"><span class="vak">${vorm(k)}</span><span><b>${esc(titel)}</b><small>${esc(plek)}</small></span><i class="keus"></i></button>`;
   const h = `<div class="kader">${rij('', 'Startpagina', S.modellen.length === 1 ? 'Toont het model als grote knop' : `Studenten kiezen zelf uit ${S.modellen.length} modellen`, 'alles')}${S.modellen.map(m => rij(m.rel, m.titel, (m.soort === 'AR' ? 'AR, ' : '') + m.plek, m.soort)).join('')}</div>`;
   const zonder = h.replace(/aria-checked="\w+"/g, ''); if (vorig.lz === zonder) { for (const b of $$('.model')) b.setAttribute('aria-checked', JSON.parse(b.dataset.arg).rel === S.keuze); return; } vorig.lz = zonder; vorig['#lijst'] = null; zet('#lijst', h);
 }
@@ -52,18 +52,18 @@ const FASEN = { server: ['Modellen klaarzetten', 0], tunnel: ['Beveiligde link m
 function deel() {
   const s = S, bezig = s.fase in FASEN, gekozen = s.modellen.find(m => m.rel === s.keuze);
   const soortTekst = s.tunnel === 'ngrok' ? (s.adres ? `Vaste link: ${esc(s.adres)}` : 'Link via ngrok') : 'Snellink, geen account nodig';
-  let h;
-  if (s.fase === 'aan') h = `<p class="stand"><i></i>${gekozen ? esc(gekozen.titel) : 'Alle modellen'} staat online</p>
-    <button class="qr" data-ui="groot" data-fk="qr" aria-label="QR-code groot tonen">${qrSvg(s.qr)}</button><p class="adres"><small>Of typ in de browser van de VR-bril</small>${esc(kort(s.link))}</p>
-    <div class="drie"><button class="btn" data-ui="groot" data-i="big" data-fk="g">Groot tonen</button><button class="btn" data-ui="kopieer" data-i="copy" data-fk="k">Kopieer link</button><button class="btn" data-doe="bewaar_qr" data-i="export" data-fk="b">QR bewaren</button></div>
-    <button class="schakel" role="switch" aria-checked="${s.samen}" data-ui="samen" data-fk="s"><span>Meteen in Samen<small>${s.keuze ? 'Studenten volgen de docent' : 'Werkt als je één model kiest'}</small></span><span class="sw"></span></button>
+  const titel = gekozen ? esc(gekozen.titel) : 'Startpagina', wat = gekozen ? titel : s.modellen.length === 1 ? 'Startpagina met één model' : `Startpagina met ${s.modellen.length} modellen`;
+  let h; $('#app').dataset.fase = s.fase === 'aan' ? 'aan' : bezig ? 'bezig' : 'uit';
+  if (s.fase === 'aan') h = `<div class="podium"><button class="qr" data-ui="groot" data-fk="qr" aria-label="QR-code groot tonen">${qrSvg(s.qr)}</button>
+    <div class="info"><p class="stand"><i></i>Staat online</p><h2>${titel}</h2><p class="adres"><small>Of typ in de browser van de VR-bril</small>${esc(kort(s.link))}</p>
+    <div class="drie"><button class="btn geel" data-ui="groot" data-i="big" data-fk="g">Groot tonen</button><button class="btn" data-ui="kopieer" data-i="copy" data-fk="k">Kopieer link</button><button class="btn" data-doe="bewaar_qr" data-i="export" data-fk="b">QR bewaren</button></div>
     <dl class="klas"><div><dt>Docent-PIN</dt><dd>${esc(s.pin)}</dd></div><div><dt>Studenten in Samen</dt><dd id="aantal">${s.studenten}</dd></div></dl>
-    <div class="onder"><button class="btn hoofd" data-doe="stop" data-i="stop" data-fk="ss">Stop</button></div>`;
-  else if (bezig || s.fase === 'download') { const nu = bezig ? FASEN[s.fase][1] : -1; h = `<h2>${bezig ? 'Bezig met starten' : 'Eenmalig downloaden'}</h2>${s.fase === 'download' ? `<p>De app haalt het gratis programma cloudflared op (ongeveer 55 MB). Daarna start alles vanzelf.</p><div class="voort"><i style="width:${s.voortgang ?? 2}%"></i></div><p class="hint">${s.voortgang ?? 0} %</p>` : `<ol class="fasen">${Object.values(FASEN).map(([t, i]) => `<li class="${i < nu ? 'ok' : i === nu ? 'nu' : ''}"><i></i>${t}</li>`).join('')}</ol><div class="onder"><button class="btn hoofd" data-doe="stop" data-i="stop" data-fk="ss">Annuleren</button></div>`}`; }
-  else h = `<svg class="bril" viewBox="0 0 200 130" aria-hidden="true"><path d="M30 62C8 62 8 30 40 24C76 16 124 16 160 24C192 30 192 62 170 62"/><path class="o" d="M46 38H154Q174 38 174 58V88Q174 108 154 108H136Q127 108 121 101L113 92Q100 80 87 92L79 101Q73 108 64 108H46Q26 108 26 88V58Q26 38 46 38Z"/></svg>
-    <h2>Zet je modellen op de VR-bril</h2><p class="hint">Na Start verschijnt hier een QR-code. Studenten scannen die met de bril en hoeven niets te typen.</p>
-    ${s.tunnel === 'ngrok' && !(s.ngrok && s.token) ? '<button class="btn primary hoofd" data-ui="link" data-i="link" data-fk="ss">Vaste link instellen</button>' : `<button class="btn primary hoofd" data-doe="start" data-i="play" data-fk="ss" ${s.modellen.length ? '' : 'disabled'}>Start</button>`}<button class="btn" data-doe="test_lokaal" data-i="pc" data-fk="t" ${s.modellen.length ? '' : 'disabled'}>Test op deze computer</button>
-    <div class="onder"><button class="soort" data-ui="link">${soortTekst}. <u>Wijzig</u></button></div>`;
+    <button class="schakel" role="switch" aria-checked="${s.samen}" data-ui="samen" data-fk="s"><span>Meteen in Samen<small>${s.keuze ? 'Studenten volgen de docent' : 'Werkt als je één model kiest'}</small></span><span class="sw"></span></button>
+    <button class="btn" data-doe="stop" data-i="stop" data-fk="ss">Les stoppen</button></div></div>`;
+  else if (s.fase === 'download') h = `<div class="balk"><div class="wat"><b>Eenmalig downloaden</b><small>De app haalt het gratis programma cloudflared op (ongeveer 55 MB). Daarna start alles vanzelf. ${s.voortgang ?? 0} %</small><div class="voort"><i style="width:${s.voortgang ?? 2}%"></i></div></div></div>`;
+  else if (bezig) { const nu = FASEN[s.fase][1]; h = `<div class="balk"><ol class="fasen">${Object.values(FASEN).map(([t, i]) => `<li class="${i < nu ? 'ok' : i === nu ? 'nu' : ''}"><i></i>${t}</li>`).join('')}</ol><button class="btn" data-doe="stop" data-fk="ss">Annuleren</button></div>`; }
+  else h = `<div class="balk"><div class="wat">${s.modellen.length ? `<small>De QR-code opent</small><b>${wat}</b>` : '<b>Kies eerst een map of het voorbeeld</b>'}<button class="soort" data-ui="link">${soortTekst}. <u>Wijzig</u></button></div>
+    <button class="btn" data-doe="test_lokaal" data-i="pc" data-fk="t" ${s.modellen.length ? '' : 'disabled'}>Test op deze computer</button>${s.tunnel === 'ngrok' && !(s.ngrok && s.token) ? '<button class="btn geel hoofd" data-ui="link" data-i="link" data-fk="ss">Vaste link instellen</button>' : `<button class="btn geel hoofd" data-doe="start" data-i="play" data-fk="ss" ${s.modellen.length ? '' : 'disabled'}>Start</button>`}</div>`;
   const oud = $('#aantal')?.textContent, bijna = h.replace(/id="aantal">\d+/, ''); if (vorig.dz === bijna && s.fase === 'aan') { const a = $('#aantal'); if (oud !== String(s.studenten)) { a.textContent = s.studenten; a.classList.remove('op'); void a.offsetWidth; a.classList.add('op'); } return; } vorig.dz = bijna; zet('#deel', h);
 }
 
@@ -92,7 +92,8 @@ $('#vraag').addEventListener('cancel', e => { e.preventDefault(); antwoord('ok')
 
 function pil() { const b = $('.rail [aria-current]'), p = $('.pill'); p.style.cssText = `width:${b.offsetWidth}px;height:${b.offsetHeight}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`; }
 new ResizeObserver(pil).observe($('.rail'));
-function pane(k) { for (const b of $$('.rail [data-pane]')) b.dataset.pane === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); for (const p of $$('.pane')) p.hidden = p.id !== 'pane-' + k; pil(); }
+document.fonts?.ready.then(pil);
+function pane(k) { $('#app').dataset.pane = k; for (const b of $$('.rail [data-pane]')) b.dataset.pane === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); for (const p of $$('.pane')) p.hidden = p.id !== 'pane-' + k; pil(); }
 async function kopieer() { try { await navigator.clipboard.writeText(S.link); } catch { const t = document.createElement('textarea'); t.value = S.link; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } meld('Link gekopieerd.'); }
 let voor; const UI = { groot() { voor = document.activeElement; groot = true; toonGroot(); $('#groot .sluit').focus(); }, klein() { groot = false; $('#groot').hidden = true; vorig['#groot'] = ''; if (voor?.isConnected) voor.focus(); }, kopieer, link: () => pane('link'), samen: () => doe('zet_samen', { aan: !S.samen }) };
 document.addEventListener('click', e => {
@@ -104,6 +105,6 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && groot) UI.klein();
   if (e.key === 'F5' || e.key === 'r' && e.ctrlKey) { e.preventDefault(); doe('vernieuw'); }
-  if (/^Arrow(Up|Down)$/.test(e.key) && e.target.matches('[role=radio]')) { e.preventDefault(); const l = [...e.target.parentElement.querySelectorAll('[role=radio]')], n = l[(l.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]; n.focus(); n.click(); }
+  if (/^Arrow(Up|Down|Left|Right)$/.test(e.key) && e.target.matches('[role=radio]')) { e.preventDefault(); const l = [...e.target.parentElement.querySelectorAll('[role=radio]')], n = l[(l.indexOf(e.target) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length]; n.focus(); n.click(); }
 });
 addEventListener('contextmenu', e => { if (!e.target.closest('input,.adres,pre,details')) e.preventDefault(); });

@@ -847,17 +847,17 @@ def start_page_html(folder):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kies een model</title>
 <style>
- *{{box-sizing:border-box}} body{{margin:0;background:#eef0f2;color:#1b2329;font:500 18px/1.35 Archivo,system-ui,sans-serif}}
- header{{background:#fff;border-bottom:1px solid #dde2e6;padding:22px 32px}} h1{{margin:0;font-size:32px;font-weight:700}}
- header p{{margin:4px 0 0;color:#55626c;font-size:19px}}
+ *{{box-sizing:border-box}} body{{margin:0;background:#eff4f1;color:#10261f;font:500 18px/1.35 Figtree,system-ui,sans-serif}}
+ header{{background:#fff;border-bottom:1px solid #d5dfda;padding:22px 32px}} h1{{margin:0;font-size:32px;font-weight:700}}
+ header p{{margin:4px 0 0;color:#4d635b;font-size:19px}}
  main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px;padding:26px 32px 40px}}
  a{{display:grid;grid-template-columns:112px 1fr;align-items:center;min-height:120px;background:#fff;color:inherit;
-    text-decoration:none;border:2px solid #dde2e6;border-radius:14px;overflow:hidden;transition:border-color .15s}}
- a:hover,a:focus-visible{{border-color:#e2600c;outline:0}} a:active{{background:#fde9dc}}
- svg{{width:100%;height:100%;padding:30px;background:#fde9dc;fill:none;stroke:#a3440a;stroke-width:1.5;
+    text-decoration:none;border:2px solid #d5dfda;border-radius:14px;overflow:hidden;transition:border-color .15s}}
+ a:hover,a:focus-visible{{border-color:#0d5b4b;outline:0}} a:active{{background:#dcebe5}}
+ svg{{width:100%;height:100%;padding:30px;background:#dcebe5;fill:none;stroke:#0d5b4b;stroke-width:1.5;
      stroke-linecap:round;stroke-linejoin:round}}
  span{{padding:16px 20px;min-width:0}} b{{display:block;font-size:23px;font-weight:650;line-height:1.2}}
- small{{display:block;color:#55626c;font-size:17px;margin-top:4px}} small:empty{{display:none}}
+ small{{display:block;color:#4d635b;font-size:17px;margin-top:4px}} small:empty{{display:none}}
 </style></head><body>
 <header><h1>Kies een model</h1><p>Open een model en druk daarna op Start VR of Start AR.</p></header>
 <main>{items}</main>
@@ -1577,7 +1577,7 @@ class VensterHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         bestand = {"/": "index.html", "/venster.css": "venster.css", "/venster.js": "venster.js",
-                   "/archivo.woff2": "archivo.woff2", "/logo.svg": "logo.svg"}.get(self.path.split("?")[0])
+                   "/figtree.woff2": "figtree.woff2", "/logo.svg": "logo.svg"}.get(self.path.split("?")[0])
         if not self.eigen() or not bestand:
             return self.send_error(404)
         soort = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "svg": "image/svg+xml",
@@ -1635,7 +1635,7 @@ def in_webview(kern, url):
     try:
         import webview
         w = webview.create_window(APP_NAME, url, width=1100, height=760, min_size=(720, 560),
-                                  background_color="#EEF0F2")
+                                  background_color="#EFF4F1")
         kern.dialogen.window = w
         w.events.closing += lambda: kern.dicht.set()
 
