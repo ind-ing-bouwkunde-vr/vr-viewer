@@ -68,10 +68,10 @@ jobs:
       - name: App bouwen
         shell: pwsh
         run: |
-          python -m pip install --upgrade pip pyinstaller
+          python -m pip install --upgrade pip pyinstaller pywebview
           python -m PyInstaller --noconfirm --onedir --windowed `
             --name VRViewerStarter --icon logo.ico `
-            --add-data "voorbeeld;voorbeeld" vr_starter.pyw
+            --add-data "voorbeeld;voorbeeld" --add-data "venster;venster" vr_starter.pyw
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Versienummer bepalen

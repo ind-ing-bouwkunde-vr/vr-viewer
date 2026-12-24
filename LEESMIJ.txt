@@ -22,24 +22,24 @@ ELKE KEER
 2. Kies je hoofdmap met VR-modellen (bv. C:\VR-modellen). Modellen
    mogen elk in een eigen submap staan; de app vindt ze allemaal.
 3. Klik op Start.
-4. Scan de QR-code met je Quest, of typ de link uit het gele vak in de
-   Browser-app van je Quest. Kies een model en druk op "Start VR".
+4. Scan de QR-code met je Quest, of typ de link in de Browser-app van
+   je Quest. Kies een model en druk op "Start VR" of "Start AR".
 5. Klaar? Klik op Stop of sluit de app.
 
 De snellink verandert bij elke start. Toon dus telkens de QR-code
-(knop "QR groot tonen" voor de beamer).
+(knop "Groot tonen" voor de beamer).
 
 
 VASTE LINK NODIG?
 -----------------
-Voor een afgedrukte QR-code of een bladwijzer op de Quest kies je in
-stap 2 "Vaste link via ngrok". Daarvoor heb je een gratis account op
+Voor een afgedrukte QR-code of een bladwijzer op de Quest kies je bij
+"Soort link" voor "Vaste link". Daarvoor heb je een gratis account op
 ngrok.com nodig; de app helpt je bij het instellen.
 
 
 EERST UITTESTEN?
 ----------------
-Klik op "Voorbeeld proberen". Daar staat een testbrug (stalen
+Klik op "Probeer het voorbeeld". Daar staat een testbrug (stalen
 vakwerkbrug van 20 m) waarmee je kunt controleren of alles werkt.
 
 
