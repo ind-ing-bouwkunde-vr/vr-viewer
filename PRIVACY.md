@@ -1,8 +1,8 @@
-# Privacyverklaring – VR-viewer starter
+# Privacyverklaring – QR2VR
 
 *Laatst bijgewerkt: oktober 2026*
 
-VR-viewer starter is een gratis hulpmiddel, ontwikkeld in het kader van de masterproef *VR als leerhulpmiddel in bouwkundig onderwijs* (UGent). Met de app kun je VR-pagina's van bouwkundige constructies bekijken op een Meta Quest.
+QR2VR is een gratis hulpmiddel, ontwikkeld in het kader van de masterproef *VR als leerhulpmiddel in bouwkundig onderwijs* (UGent). Met de app kun je VR-pagina's van bouwkundige constructies bekijken op een Meta Quest.
 
 ## Welke gegevens verzamelt de app?
 

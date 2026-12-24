@@ -3,5 +3,5 @@ build/
 dist/
 output/
 *.spec
-VR-viewer starter.exe
+QR2VR.exe
 ngrok.exe

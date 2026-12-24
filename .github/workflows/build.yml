@@ -51,14 +51,14 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller pywebview
 
       - name: Programma (.exe) bouwen
-        run: python -m PyInstaller --noconfirm --onedir --windowed --name "VR-viewer-starter" --icon app.ico --add-data "venster;venster" vr_starter.pyw
+        run: python -m PyInstaller --noconfirm --onedir --windowed --name "QR2VR" --icon app.ico --add-data "venster;venster" vr_starter.pyw
 
       - name: Rooktest (opent de app echt een venster?)
         shell: pwsh
         run: |
           # de app noteert bij het sluiten welk venster ze gebruikte en of dat iets toonde
-          Copy-Item -Recurse voorbeeld "dist\VR-viewer-starter\voorbeeld"
-          $p = Start-Process "dist\VR-viewer-starter\VR-viewer-starter.exe" -PassThru
+          Copy-Item -Recurse voorbeeld "dist\QR2VR\voorbeeld"
+          $p = Start-Process "dist\QR2VR\QR2VR.exe" -PassThru
           Start-Sleep 25
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -75,7 +75,7 @@ jobs:
           } }
           Write-Host "::notice title=Rooktest::$("$log".Trim() -replace '\r?\n', ' / ') / scherm $($b.Width)x$($b.Height) / groene punten $groen"
           if ($groen -lt 20) { Write-Error "Het venster bleef leeg."; exit 1 }
-          Remove-Item -Recurse "dist\VR-viewer-starter\voorbeeld"
+          Remove-Item -Recurse "dist\QR2VR\voorbeeld"
           if ($log -notmatch "webview, venster gezien: True") { Write-Error "Het venster opende niet."; exit 1 }
 
       - name: Beeld van de rooktest bewaren
@@ -105,12 +105,12 @@ jobs:
       - name: Testversie bewaren (tabblad Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: VR-viewer-starter-setup
-          path: output/VR-viewer-starter-setup.exe
+          name: QR2VR-setup
+          path: output/QR2VR-setup.exe
 
       - name: Toevoegen aan de release
         if: github.event_name == 'release'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "output/VR-viewer-starter-setup.exe" --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" "output/QR2VR-setup.exe" --clobber

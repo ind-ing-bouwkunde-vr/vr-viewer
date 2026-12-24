@@ -1,5 +1,5 @@
 @echo off
-title Maak VR-viewer starter.exe
+title Maak QR2VR.exe
 cd /d "%~dp0"
 echo.
 echo  Dit maakt een los programma (.exe) dat je kunt delen met
@@ -16,7 +16,7 @@ if errorlevel 1 (
   exit /b
 )
 
-python -m PyInstaller --onefile --windowed --name "VR-viewer starter" --icon "%~dp0app.ico" --add-data "%~dp0venster;venster" --add-data "%~dp0voorbeeld;voorbeeld" --distpath "." --workpath "build" --specpath "build" vr_starter.pyw
+python -m PyInstaller --onefile --windowed --name "QR2VR" --icon "%~dp0app.ico" --add-data "%~dp0venster;venster" --add-data "%~dp0voorbeeld;voorbeeld" --distpath "." --workpath "build" --specpath "build" vr_starter.pyw
 if errorlevel 1 (
   echo.
   echo  Er ging iets mis bij het maken van de .exe.
@@ -26,6 +26,6 @@ if errorlevel 1 (
 
 rmdir /s /q build 2>nul
 echo.
-echo  Klaar! "VR-viewer starter.exe" staat nu in deze map.
+echo  Klaar! "QR2VR.exe" staat nu in deze map.
 echo.
 pause

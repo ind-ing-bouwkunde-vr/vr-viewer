@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-VR-viewer starter
+QR2VR
 -----------------
 Kies een map met je VR-pagina's (HTML) en klik op Start.
 De app start zelf een lokale webserver en een beveiligde tunnel en toont
@@ -39,7 +39,7 @@ import webbrowser
 import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-APP_NAME = "VR-viewer starter"
+APP_NAME = "QR2VR"
 APP_VERSION = "4.0.0"
 
 # Alles wat de app bewaart, staat in de gebruikersmap (AppData\Local).
@@ -125,7 +125,7 @@ def is_store_app():
 def latest_release():
     """Geeft het nieuwste versienummer op GitHub terug, of None (geen internet, enz.)."""
     req = urllib.request.Request(RELEASES_API, headers={"Accept": "application/vnd.github+json",
-                                                        "User-Agent": "VR-viewer-starter/" + APP_VERSION})
+                                                        "User-Agent": "QR2VR/" + APP_VERSION})
     with urllib.request.urlopen(req, timeout=6) as r:
         data = json.loads(r.read().decode("utf-8"))
     if data.get("draft") or data.get("prerelease"):
@@ -1103,7 +1103,7 @@ class Kern:
         os.makedirs(DATA_DIR, exist_ok=True)
         tmp = doel + ".download"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "VR-viewer-starter"})
+            req = urllib.request.Request(url, headers={"User-Agent": "QR2VR"})
             with urllib.request.urlopen(req, timeout=30) as r, open(tmp, "wb") as f:
                 totaal, klaar, vorige = int(r.headers.get("Content-Length") or 0), 0, -1
                 while True:
@@ -1577,10 +1577,10 @@ class VensterHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         bestand = {"/": "index.html", "/venster.css": "venster.css", "/venster.js": "venster.js",
-                   "/figtree.woff2": "figtree.woff2", "/logo.svg": "logo.svg"}.get(self.path.split("?")[0])
+                   "/figtree.woff2": "figtree.woff2", "/logo.png": "logo.png"}.get(self.path.split("?")[0])
         if not self.eigen() or not bestand:
             return self.send_error(404)
-        soort = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "svg": "image/svg+xml",
+        soort = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "png": "image/png",
                  "js": "text/javascript; charset=utf-8", "woff2": "font/woff2"}[bestand.rsplit(".", 1)[1]]
         with open(os.path.join(resource_dir(), VENSTER_MAP, bestand), "rb") as f:
             self.geef(f.read(), soort)

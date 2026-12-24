@@ -1,4 +1,4 @@
-// Het venster van de VR-viewer starter. Alle logica zit in vr_starter.pyw; dit bestand toont enkel de staat.
+// Het venster van de QR2VR. Alle logica zit in vr_starter.pyw; dit bestand toont enkel de staat.
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], sleutel = location.hash.slice(1);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const VORM = {

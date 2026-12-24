@@ -1,12 +1,14 @@
-# VR-viewer starter
+# QR2VR
 
 Bekijk je bouwkundige constructie in VR of AR op de Meta Quest, zonder terminal, commando's of account.
+
+QR2VR heette vroeger *VR-viewer starter*.
 
 Kies je map met VR-modellen (HTML-pagina's), klik op **Start**, en scan de QR-code met je Quest.
 
 ## Downloaden
 
-Ga naar **Releases** (rechts op deze pagina) en download `VR-viewer-starter-setup.exe`.
+Ga naar **Releases** (rechts op deze pagina) en download `QR2VR-setup.exe`.
 
 Windows toont bij de eerste keer misschien *"Windows heeft uw pc beveiligd"*. Klik dan op **Meer informatie → Toch uitvoeren**. Dat komt doordat de app niet digitaal ondertekend is. De Microsoft Store-versie heeft dat niet.
 

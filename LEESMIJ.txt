@@ -1,5 +1,5 @@
-VR-VIEWER STARTER
-=================
+QR2VR
+=====
 
 Met deze app bekijk je je constructie in VR op de Meta Quest, zonder
 terminalvensters, commando's of account.
@@ -7,7 +7,7 @@ terminalvensters, commando's of account.
 
 EERSTE KEER (±2 minuten)
 ------------------------
-1. Installeer de app (VR-viewer-starter-setup.exe) of open ze vanuit
+1. Installeer de app (QR2VR-setup.exe) of open ze vanuit
    de Microsoft Store.
 2. Kies je map met VR-modellen en klik op Start.
    De allereerste keer downloadt de app eenmalig het gratis programma
