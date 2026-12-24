@@ -35,16 +35,21 @@ function toon(s) {
   $('#update').hidden = !s.update; $('#update p').textContent = `Versie ${s.update} is beschikbaar.`;
   $('#mapnaam').textContent = s.is_voorbeeld ? 'Voorbeeld' : s.map ? s.map.split(/[\\/]/).filter(Boolean).pop() || s.map : 'Welkom'; $('#mappad').textContent = s.is_voorbeeld ? 'Een stalen vakwerkbrug van 20 m om alles uit te proberen' : s.map || 'Kies een map of probeer eerst het voorbeeld'; $('#mappad').title = s.map;
   $('.kop [data-doe=vernieuw]').hidden = !s.map; $('.kop [data-doe=kies_map]').hidden = !s.map;
-  lijst(); deel(); soort(); if (groot) toonGroot(); if (eerst) pil();
+  begin(s); lijst(); deel(); soort(); if (groot) toonGroot(); if (eerst) pil();
   if (s.vraag && s.vraag.id !== vraagId) stel(s.vraag); else if (!s.vraag && $('#vraag').open) $('#vraag').close();
   if (s.melding && s.melding.id !== meldId) { meldId = s.melding.id; if (!eerst) meld(s.melding.tekst); }
 }
 let meldT; function meld(t) { const m = $('#meld'); m.textContent = t; m.hidden = true; void m.offsetWidth; m.hidden = false; clearTimeout(meldT); meldT = setTimeout(() => m.hidden = true, 4500); }
 
+// De startpagina: verder werken, een andere map kiezen of het voorbeeld proberen.
+let kaart = null; function begin(s) {
+  const naam = s.is_voorbeeld ? 'het voorbeeld' : $('#mapnaam').textContent, tegel = (doen, fk, v, t, u) => `<button class="tile" ${doen} data-fk="${fk}"><i>${vorm(v)}</i><span><b>${t}</b><small>${u}</small></span></button>`, h = `<div class="leeg${s.modellen.length ? ' drie' : ''}">${s.modellen.length ? tegel('data-pane="modellen"', 'bv', 'VR', `Verder met ${esc(naam)}`, s.modellen.length === 1 ? '1 model' : s.modellen.length + ' modellen') : ''}${tegel('data-doe="kies_map"', 'bk', 'map', s.map ? 'Kies een andere map' : 'Kies je map met modellen', 'De app vindt ook modellen in submappen')}${s.heeft_voorbeeld ? tegel('data-doe="voorbeeld"', 'bb', 'brug', 'Probeer het voorbeeld', 'Een testbrug om te zien of alles werkt') : ''}</div>`;
+  zet('#begin', h); if (kaart === null ? s.modellen.length : kaart !== s.map && s.map && $('#app').dataset.pane === 'start') pane('modellen'); kaart = s.map;
+}
 function lijst() {
   if (!S.modellen.length) return zet('#lijst', `<div class="leeg">${S.map ? '<p>In deze map staan nog geen VR-pagina’s (.html). Zet er een in en ze verschijnt hier vanzelf.</p>' : ''}<button class="tile" data-doe="kies_map" data-fk="km"><i>${vorm('map')}</i><span><b>${S.map ? 'Kies een andere map' : 'Kies je map met modellen'}</b><small>De app vindt ook modellen in submappen</small></span></button>${S.heeft_voorbeeld ? `<button class="tile" data-doe="voorbeeld" data-fk="vb"><i>${vorm('brug')}</i><span><b>Probeer het voorbeeld</b><small>Een testbrug om te zien of alles werkt</small></span></button>` : ''}</div>`);
   const rij = (rel, titel, plek, k) => `<button class="model${k === 'AR' ? ' ar' : ''}" role="radio" aria-checked="${S.keuze === rel}" data-doe="kies" data-arg="${esc(JSON.stringify({ rel }))}" data-fk="${esc('m' + rel)}"><span class="vak">${vorm(k)}</span><span><b>${esc(titel)}</b><small>${esc(plek)}</small></span><i class="keus"></i></button>`;
-  const h = `<div class="kader">${rij('', 'Startpagina', S.modellen.length === 1 ? 'Toont het model als grote knop' : `Studenten kiezen zelf uit ${S.modellen.length} modellen`, 'alles')}${S.modellen.map(m => rij(m.rel, m.titel, (m.soort === 'AR' ? 'AR, ' : '') + m.plek, m.soort)).join('')}</div>`;
+  const h = `<div class="kader">${rij('', 'Overzicht', S.modellen.length === 1 ? 'Toont het model als grote knop' : `Studenten kiezen zelf uit ${S.modellen.length} modellen`, 'alles')}${S.modellen.map(m => rij(m.rel, m.titel, (m.soort === 'AR' ? 'AR, ' : '') + m.plek, m.soort)).join('')}</div>`;
   const zonder = h.replace(/aria-checked="\w+"/g, ''); if (vorig.lz === zonder) { for (const b of $$('.model')) b.setAttribute('aria-checked', JSON.parse(b.dataset.arg).rel === S.keuze); return; } vorig.lz = zonder; vorig['#lijst'] = null; zet('#lijst', h);
 }
 
@@ -52,7 +57,7 @@ const FASEN = { server: ['Modellen klaarzetten', 0], tunnel: ['Beveiligde link m
 function deel() {
   const s = S, bezig = s.fase in FASEN, gekozen = s.modellen.find(m => m.rel === s.keuze);
   const soortTekst = s.tunnel === 'ngrok' ? (s.adres ? `Vaste link: ${esc(s.adres)}` : 'Link via ngrok') : 'Snellink, geen account nodig';
-  const titel = gekozen ? esc(gekozen.titel) : 'Startpagina', wat = gekozen ? titel : s.modellen.length === 1 ? 'Startpagina met één model' : `Startpagina met ${s.modellen.length} modellen`;
+  const titel = gekozen ? esc(gekozen.titel) : 'Overzicht', wat = gekozen ? titel : s.modellen.length === 1 ? 'Overzicht met één model' : `Overzicht met ${s.modellen.length} modellen`;
   let h; $('#app').dataset.fase = s.fase === 'aan' ? 'aan' : bezig ? 'bezig' : 'uit';
   if (s.fase === 'aan') h = `<div class="podium"><button class="qr" data-ui="groot" data-fk="qr" aria-label="QR-code groot tonen">${qrSvg(s.qr)}</button>
     <div class="info"><p class="stand"><i></i>Staat online</p><h2>${titel}</h2><p class="adres"><small>Of typ in de browser van de VR-bril</small>${esc(kort(s.link))}</p>
@@ -98,7 +103,7 @@ async function kopieer() { try { await navigator.clipboard.writeText(S.link); } 
 let voor; const UI = { groot() { voor = document.activeElement; groot = true; toonGroot(); $('#groot .sluit').focus(); }, klein() { groot = false; $('#groot').hidden = true; vorig['#groot'] = ''; if (voor?.isConnected) voor.focus(); }, kopieer, link: () => pane('link'), samen: () => doe('zet_samen', { aan: !S.samen }) };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.pane) pane(d.pane); else if (d.ui) UI[d.ui](); else if (d.doe) { if (d.doe === 'vernieuw') meld('De lijst is bijgewerkt.'); doe(d.doe, d.arg ? JSON.parse(d.arg) : {}); }
+  if (d.doe === 'voorbeeld' && S.is_voorbeeld) return pane('modellen'); if (d.pane) pane(d.pane); else if (d.ui) UI[d.ui](); else if (d.doe) { if (d.doe === 'vernieuw') meld('De lijst is bijgewerkt.'); doe(d.doe, d.arg ? JSON.parse(d.arg) : {}); }
   else if (b.id === 'afsluiten') { doe('afsluiten'); $('#weg').hidden = false; }
 });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, i = f.querySelector('input'); doe(f.dataset.form, { [f.dataset.veld]: i.value }); if (f.dataset.form === 'zet_token') i.value = ''; });
@@ -107,4 +112,5 @@ document.addEventListener('keydown', e => {
   if (e.key === 'F5' || e.key === 'r' && e.ctrlKey) { e.preventDefault(); doe('vernieuw'); }
   if (/^Arrow(Up|Down|Left|Right)$/.test(e.key) && e.target.matches('[role=radio]')) { e.preventDefault(); const l = [...e.target.parentElement.querySelectorAll('[role=radio]')], n = l[(l.indexOf(e.target) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length]; n.focus(); n.click(); }
 });
+$('.merk').onclick = () => pane('start');
 addEventListener('contextmenu', e => { if (!e.target.closest('input,.adres,pre,details')) e.preventDefault(); });

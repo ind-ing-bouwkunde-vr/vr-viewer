@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VR-viewer starter</title>
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="venster.css"></head>
-<body><div id="app" data-pane="modellen" data-fase="uit">
-<nav class="rail" aria-label="Onderdelen"><span class="pill"></span><div class="merk"><img src="logo.svg" alt="">VR-viewer starter</div>
-<button data-pane="modellen" data-i="vr" aria-current="page">Modellen</button><button data-pane="link" data-i="link">Soort link</button><button data-pane="hulp" data-i="vraag">Hulp</button>
+<body><div id="app" data-pane="start" data-fase="uit">
+<nav class="rail" aria-label="Onderdelen"><span class="pill"></span><div class="merk" title="Naar de startpagina"><img src="logo.svg" alt="">VR-viewer starter</div>
+<button data-pane="start" data-i="huis" aria-current="page">Startpagina</button><button data-pane="modellen" data-i="vr">Modellen</button><button data-pane="link" data-i="link">Soort link</button><button data-pane="hulp" data-i="vraag">Hulp</button>
 <div class="voet"><button id="afsluiten" data-i="close" hidden>Afsluiten</button><span id="versie"></span></div></nav>
 <div id="update" hidden><p></p><button class="btn small" data-doe="pagina" data-arg='{"welke":"update"}'>Downloaden</button><button class="btn small ghost" data-doe="update_later">Later</button></div>
 <main>
-<section class="pane" id="pane-modellen"><header class="kop"><div><h1 id="mapnaam">Modellen</h1><p id="mappad" class="hint"></p></div><div class="rij"><button class="btn" data-doe="kies_map" data-i="folder">Kies map…</button><button class="btn ico" data-doe="vernieuw" data-i="again" aria-label="Vernieuwen" title="Vernieuwen"></button></div></header><div id="lijst" role="radiogroup" aria-label="Kies wat de QR-code opent"></div></section>
+<section class="pane" id="pane-start"><header class="kop"><div><h1>Welkom</h1><p class="hint">Zet je VR- en AR-modellen op de VR-brillen van je klas, met één QR-code.</p></div></header><div id="begin"></div></section>
+<section class="pane" id="pane-modellen" hidden><header class="kop"><div><h1 id="mapnaam">Modellen</h1><p id="mappad" class="hint"></p></div><div class="rij"><button class="btn" data-doe="kies_map" data-i="folder">Kies map…</button><button class="btn ico" data-doe="vernieuw" data-i="again" aria-label="Vernieuwen" title="Vernieuwen"></button></div></header><div id="lijst" role="radiogroup" aria-label="Kies wat de QR-code opent"></div></section>
 <section class="pane" id="pane-link" hidden><header class="kop"><div><h1>Soort link</h1><p class="hint">Een VR-bril start VR alleen via een beveiligde link. De app maakt die voor je.</p></div></header><div id="soort"></div></section>
 <section class="pane" id="pane-hulp" hidden><header class="kop"><h1>Hulp</h1></header>
 <details open><summary>Een les starten</summary><ol><li>Kies je map met VR-modellen en klik op Start. De eerste keer downloadt de app eenmalig het gratis programma cloudflared (ongeveer 55 MB).</li><li>Toon de QR-code op de beamer met Groot tonen.</li><li>Studenten scannen de code met de VR-bril en kiezen Start VR of Start AR.</li><li>Laat dit venster open zolang de brillen in gebruik zijn.</li></ol></details>

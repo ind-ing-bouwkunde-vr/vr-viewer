@@ -86,3 +86,9 @@ dialog{border:0;padding:0;border-radius:22px;background:var(--panel);color:var(-
 @media (max-height:700px){.vak{height:100px}.balk{min-height:76px;padding-block:10px}.info{gap:12px}.info h2{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.stand i::after{display:none}.fasen .nu i{animation:none!important}}
 .heel{white-space:nowrap}
+
+/* startpagina */
+[data-i="huis"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'/%3E%3C/svg%3E")}
+.merk{cursor:pointer}#app[data-pane="start"][data-fase="uit"] #deel{display:none}.leeg.drie{grid-template-columns:repeat(3,1fr)}.leeg.drie .tile i{height:150px}.leeg.drie .tile:nth-child(2) i{background:var(--accent-soft)}.leeg.drie .tile:nth-child(2) .ic{stroke:currentColor}.leeg.drie .tile:first-child{background:var(--accent-knop);color:var(--accent-fg)}.leeg.drie .tile:first-child i{background:rgba(255,255,255,.14)}.leeg.drie .tile:first-child .ic{stroke:currentColor}.leeg.drie .tile:first-child small{color:inherit;opacity:.85}
+#app[data-fase="aan"][data-pane="start"] .leeg.drie{grid-template-columns:1fr 1fr}
+@media (max-width:720px){.leeg.drie,#app[data-fase="aan"][data-pane="start"] .leeg.drie{grid-template-columns:1fr}.rail{overflow-x:auto;scrollbar-width:none}}
