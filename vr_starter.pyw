@@ -519,10 +519,14 @@ class WSConn:
 
 
 class SamenRelay:
-    """Eén klas per server. De docent stuurt de toestand en zijn positie; de studenten volgen."""
+    """Eén klas per server. De docent stuurt de toestand en zijn positie; de studenten volgen.
+    De studenten zien ook elkaar, en de docent kan zich aanmelden met de docent-QR (sleutel)."""
 
     def __init__(self, pin=None):
-        self.pin = pin or "%04d" % random.SystemRandom().randint(0, 9999)
+        rnd = random.SystemRandom()
+        self.pin = pin or "%04d" % rnd.randint(0, 9999)
+        # lange, geheime sleutel voor de docent-QR: wie die code scant, is meteen docent
+        self.sleutel = "".join(rnd.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(12))
         self.lock = threading.Lock()
         self.clients = {}      # WSConn -> {"id", "rol", "naam"}
         self.state = None      # laatste toestand van de docent
@@ -569,8 +573,9 @@ class SamenRelay:
         with self.lock:
             self.nr += 1
             rol = msg.get("rol") if msg.get("rol") in ("docent", "student") else "student"
-            if rol == "docent" and str(msg.get("pin", "")).strip() != self.pin:
-                rol, reden = "student", "Verkeerde PIN: je bent verbonden als student."
+            if rol == "docent" and str(msg.get("pin", "")).strip() not in (self.pin, self.sleutel):
+                rol, reden = "student", ("Verkeerde PIN of verlopen docent-QR: je bent verbonden als student. "
+                                         "Scan de docent-QR opnieuw (die verandert bij elke start van de app).")
             naam = str(msg.get("naam") or "").strip()[:24]
             if not naam:
                 naam = "Docent" if rol == "docent" else "Student %d" % self.nr
@@ -592,7 +597,7 @@ class SamenRelay:
             if not any(i["rol"] == "docent" for i in self.clients.values()):
                 self.pose = None
         if info["rol"] == "student":
-            self._send_to("docent", {"t": "weg", "id": info["id"]})
+            self._send_all({"t": "weg", "id": info["id"]})
         self._send_list()
 
     def _on_message(self, conn, info, msg):
@@ -604,20 +609,27 @@ class SamenRelay:
                 self._send_to("student", {"t": "toestand", "s": msg["s"]})
             elif t == "pose":
                 pose = {"t": "pose", "p": msg.get("p"), "y": msg.get("y"), "h": msg.get("h"),
-                        "e": msg.get("e"), "hit": bool(msg.get("hit"))}
+                        "e": msg.get("e"), "hit": bool(msg.get("hit")), "f": msg.get("f")}
                 with self.lock:
                     self.pose = pose
                 self._send_to("student", pose)
             elif t == "roep":
                 self._send_to("student", {"t": "roep"})
         elif t == "pose":
-            self._send_to("docent", {"t": "spose", "id": info["id"], "naam": info["naam"],
-                                     "p": msg.get("p"), "y": msg.get("y")})
+            # naar de docent én naar de andere studenten: zo zien de studenten elkaar ook
+            self._send_all({"t": "spose", "id": info["id"], "naam": info["naam"],
+                            "p": msg.get("p"), "y": msg.get("y"), "f": msg.get("f")}, skip=conn)
 
     # ---- versturen
     def _send_to(self, rol, obj):
         with self.lock:
             targets = [c for c, i in self.clients.items() if i["rol"] == rol]
+        for c in targets:
+            c.send(obj)
+
+    def _send_all(self, obj, skip=None):
+        with self.lock:
+            targets = [c for c in self.clients if c is not skip]
         for c in targets:
             c.send(obj)
 
@@ -948,7 +960,7 @@ class Kern:
             self.wacht.notify_all()
 
     def staat(self):
-        link = self.qr_target()
+        link, docentlink = self.qr_target(), self.docent_target()
         docent, studenten = RELAY.counts()
         voorbeeld = example_dir()
         return {
@@ -956,6 +968,7 @@ class Kern:
             "is_voorbeeld": bool(voorbeeld and self.map == voorbeeld), "heeft_voorbeeld": bool(voorbeeld),
             "fase": self.fase, "voortgang": self.voortgang, "lokaal": self.lokaal,
             "link": link, "qr": ["".join("1" if d else "0" for d in rij) for rij in qr_matrix(link)] if link else None,
+            "docent_qr": ["".join("1" if d else "0" for d in rij) for rij in qr_matrix(docentlink)] if docentlink else None,
             "samen": bool(self.settings.get("qr_samen")), "pin": RELAY.pin, "docent": docent, "studenten": studenten,
             "tunnel": self.settings["tunnel"], "tunnel_nu": self.tunnel_kind if self.fase != "uit" else None,
             "cloudflared": bool(self.find_cloudflared()), "ngrok": bool(self.find_ngrok()), "bezig": self.bezig,
@@ -1042,6 +1055,12 @@ class Kern:
             return self.public_url + "/"
         link = "{}/{}".format(self.public_url, urllib.parse.quote(self.keuze))
         return link + "?samen=student" if self.settings.get("qr_samen") else link
+
+    def docent_target(self):
+        """De link voor de docent: het gekozen model, meteen als docent aangemeld (met de geheime sleutel)."""
+        if self.fase != "aan" or not self.public_url or not self.keuze:
+            return None
+        return "{}/{}?samen=docent&sleutel={}".format(self.public_url, urllib.parse.quote(self.keuze), RELAY.sleutel)
 
     def zet_samen(self, aan=False):
         self.settings["qr_samen"] = bool(aan)

@@ -93,3 +93,6 @@ dialog{border:0;padding:0;border-radius:22px;background:var(--panel);color:var(-
 #app[data-fase="aan"][data-pane="start"] .leeg.drie{grid-template-columns:1fr 1fr}
 @media (max-width:720px){.leeg.drie,#app[data-fase="aan"][data-pane="start"] .leeg.drie{grid-template-columns:1fr}.rail{overflow-x:auto;scrollbar-width:none}}
 @media (prefers-color-scheme:dark){.merk small{color:#ffc933}}
+.drie .btn:nth-child(4){grid-column:1/-1}
+#groot.docent{background:#0d5b4b;color:#fff;--fg:#fff}#groot.docent .gqr{width:min(66vh,46vw);background:#fff;border-radius:28px;padding:16px}#groot.docent li::marker{color:#ffc933}#groot.docent .sluit{color:#fff}#groot.docent .sluit:hover{background:rgba(255,255,255,.16)}.pas{background:#ffc933;color:#2b2000;border-radius:14px;padding:16px 18px;font-size:clamp(16px,1.4vw,22px);line-height:1.4;font-weight:600}
+@media (max-width:720px){#groot.docent .gqr{width:100%;max-width:340px;margin-top:44px}}

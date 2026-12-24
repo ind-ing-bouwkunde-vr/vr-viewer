@@ -6,7 +6,7 @@ const VORM = {
   AR: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 7.500l4 2.200v4.600l-4 2.200-4-2.200V9.700zM8 9.700l4 2.200 4-2.200M12 11.900v4.600',
   alles: 'M4 5h6.500v6H4zM13.500 5H20v6h-6.500zM4 14h6.500v5H4zM13.500 14H20v5h-6.500z', map: 'M3.500 18.500v-13h6l2 2.500h9v10.500z', brug: 'M2.500 16h19M2.500 16l4.700-7h9.600l4.700 7M7.200 9l4.800 7 4.800-7M12 16V9' };
 const vorm = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VORM[k]}"/></svg>`;
-let S = null, meldId = 0, vraagId = 0, groot = false;
+let S = null, meldId = 0, vraagId = 0, groot = false, docent = false;
 
 async function vraagKern(naam, data = {}) {
   const r = await fetch('/doe/' + naam, { method: 'POST', headers: { 'X-Sleutel': sleutel, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -61,7 +61,7 @@ function deel() {
   let h; $('#app').dataset.fase = s.fase === 'aan' ? 'aan' : bezig ? 'bezig' : 'uit';
   if (s.fase === 'aan') h = `<div class="podium"><button class="qr" data-ui="groot" data-fk="qr" aria-label="QR-code groot tonen">${qrSvg(s.qr)}</button>
     <div class="info"><p class="stand"><i></i>Staat online</p><h2>${titel}</h2><p class="adres"><small>Of typ in de browser van de VR-bril</small>${esc(kort(s.link))}</p>
-    <div class="drie"><button class="btn geel" data-ui="groot" data-i="big" data-fk="g">Groot tonen</button><button class="btn" data-ui="kopieer" data-i="copy" data-fk="k">Kopieer link</button><button class="btn" data-doe="bewaar_qr" data-i="export" data-fk="b">QR bewaren</button></div>
+    <div class="drie"><button class="btn geel" data-ui="groot" data-i="big" data-fk="g">Groot tonen</button><button class="btn" data-ui="kopieer" data-i="copy" data-fk="k">Kopieer link</button><button class="btn" data-doe="bewaar_qr" data-i="export" data-fk="b">QR bewaren</button><button class="btn" data-ui="docent" data-i="user" data-fk="dq">Docent-QR</button></div>
     <dl class="klas"><div><dt>Docent-PIN</dt><dd>${esc(s.pin)}</dd></div><div><dt>Studenten in Samen</dt><dd id="aantal">${s.studenten}</dd></div></dl>
     <button class="schakel" role="switch" aria-checked="${s.samen}" data-ui="samen" data-fk="s"><span>Meteen in Samen<small>${s.keuze ? 'Studenten volgen de docent' : 'Werkt als je één model kiest'}</small></span><span class="sw"></span></button>
     <button class="btn" data-doe="stop" data-i="stop" data-fk="ss">Les stoppen</button></div></div>`;
@@ -83,9 +83,11 @@ function soort() {
 }
 
 function toonGroot() {
-  const g = $('#groot'); if (!S.link) { groot = false; g.hidden = true; vorig['#groot'] = ''; return; }
+  const g = $('#groot'); if (!S.link || docent && !S.docent_qr) { groot = docent = false; g.hidden = true; vorig['#groot'] = ''; return; }
   const m = S.modellen.find(m => m.rel === S.keuze);
-  g.hidden = false; zet('#groot', `<div class="gqr">${qrSvg(S.qr)}</div><div><h2>Scan met je <span class="heel">VR-bril</span></h2><ol><li>Open de QR-scanner op de bril en kijk naar de code.</li><li>Open de link${S.tunnel_nu === 'ngrok' ? ' en klik op Visit Site' : ''}.</li><li>${m ? `Druk op Start ${m.soort}.` : 'Kies een model en druk op Start.'}</li></ol><p class="adres"><small>Of typ in de browser van de bril</small>${esc(kort(S.link))}</p></div><button class="sluit" data-ui="klein" data-i="close" aria-label="Sluiten" data-fk="x"></button>`);
+  g.hidden = false; g.classList.toggle('docent', docent); g.setAttribute('aria-label', docent ? 'Docent-QR' : 'QR-code groot');
+  if (docent) return zet('#groot', `<div class="gqr">${qrSvg(S.docent_qr)}</div><div><h2>Docent-QR, alleen voor jou</h2><ol><li>Scan deze code met je eigen bril.</li><li>Je opent ${m ? esc(m.titel) : 'het model'} en leidt meteen de groep. Een PIN is niet nodig.</li></ol><p class="pas">Toon deze code niet op de beamer. Wie hem scant, wordt docent. De code verandert elke keer dat je de app opent.</p></div><button class="sluit" data-ui="klein" data-i="close" aria-label="Sluiten" data-fk="x"></button>`);
+  zet('#groot', `<div class="gqr">${qrSvg(S.qr)}</div><div><h2>Scan met je <span class="heel">VR-bril</span></h2><ol><li>Open de QR-scanner op de bril en kijk naar de code.</li><li>Open de link${S.tunnel_nu === 'ngrok' ? ' en klik op Visit Site' : ''}.</li><li>${m ? `Druk op Start ${m.soort}.` : 'Kies een model en druk op Start.'}</li></ol><p class="adres"><small>Of typ in de browser van de bril</small>${esc(kort(S.link))}</p></div><button class="sluit" data-ui="klein" data-i="close" aria-label="Sluiten" data-fk="x"></button>`);
 }
 function stel(v) {
   vraagId = v.id; const d = $('#vraag');
@@ -100,7 +102,7 @@ new ResizeObserver(pil).observe($('.rail'));
 document.fonts?.ready.then(pil);
 function pane(k) { $('#app').dataset.pane = k; for (const b of $$('.rail [data-pane]')) b.dataset.pane === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); for (const p of $$('.pane')) p.hidden = p.id !== 'pane-' + k; pil(); }
 async function kopieer() { try { await navigator.clipboard.writeText(S.link); } catch { const t = document.createElement('textarea'); t.value = S.link; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } meld('Link gekopieerd.'); }
-let voor; const UI = { groot() { voor = document.activeElement; groot = true; toonGroot(); $('#groot .sluit').focus(); }, klein() { groot = false; $('#groot').hidden = true; vorig['#groot'] = ''; if (voor?.isConnected) voor.focus(); }, kopieer, link: () => pane('link'), samen: () => doe('zet_samen', { aan: !S.samen }) };
+let voor; const UI = { docent() { if (!S.keuze) return meld('Kies eerst één model. De docent-QR opent dat model met jou als docent.'); docent = true; UI.groot(); }, groot() { voor = document.activeElement; groot = true; toonGroot(); $('#groot .sluit').focus(); }, klein() { groot = docent = false; $('#groot').hidden = true; vorig['#groot'] = ''; if (voor?.isConnected) voor.focus(); }, kopieer, link: () => pane('link'), samen: () => doe('zet_samen', { aan: !S.samen }) };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.doe === 'voorbeeld' && S.is_voorbeeld) return pane('modellen'); if (d.pane) pane(d.pane); else if (d.ui) UI[d.ui](); else if (d.doe) { if (d.doe === 'vernieuw') meld('De lijst is bijgewerkt.'); doe(d.doe, d.arg ? JSON.parse(d.arg) : {}); }
