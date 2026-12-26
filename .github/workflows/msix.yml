@@ -95,7 +95,6 @@ jobs:
         run: |
           $stage = "msix-stage"
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item -Recurse "dist\VRViewerStarter" "$stage\app"
           Copy-Item -Recurse "msix\Assets" "$stage\Assets"
 
           $esc = { param($s) [System.Security.SecurityElement]::Escape($s.Trim()) }
@@ -110,6 +109,25 @@ jobs:
                       Sort-Object FullName -Descending | Select-Object -First 1
           if (-not $makeappx) { Write-Error "makeappx.exe niet gevonden"; exit 1 }
           Write-Host "Gebruik $($makeappx.FullName)"
+
+          # resources.pri: hiermee vindt Windows de iconen zonder kader voor de taakbalk.
+          # Voor de app erbij komt, zodat enkel de iconen in de lijst staan.
+          $makepri = Join-Path $makeappx.DirectoryName "makepri.exe"
+          & $makepri createconfig /cf "priconfig.xml" /dq nl /o
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # alles in één resources.pri houden, niet opsplitsen per schaal of taal
+          $cfg = [xml](Get-Content "priconfig.xml" -Raw)
+          $pack = $cfg.SelectSingleNode("//packaging")
+          if ($pack) { [void]$pack.ParentNode.RemoveChild($pack) }
+          $cfg.Save("$PWD\priconfig.xml")
+          & $makepri new /pr $stage /cf "priconfig.xml" /mn "$stage\AppxManifest.xml" /of "$stage\resources.pri" /o
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $makepri dump /if "$stage\resources.pri" /of "pri-dump.xml" /o
+          $n = (Select-String -Path "pri-dump.xml" -Pattern "targetsize-\d+_altform-unplated\.png" -AllMatches).Matches.Count
+          Write-Host "Iconen zonder kader in resources.pri: $n"
+          if ($n -lt 10) { Write-Error "De iconen zonder kader ontbreken in resources.pri"; exit 1 }
+
+          Copy-Item -Recurse "dist\VRViewerStarter" "$stage\app"
 
           New-Item -ItemType Directory -Force "out" | Out-Null
           & $makeappx.FullName pack /d $stage /p "out\QR2VR-$env:MSIX_VERSION.msix" /o

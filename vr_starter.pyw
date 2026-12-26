@@ -40,7 +40,7 @@ import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 APP_NAME = "QR2VR"
-APP_VERSION = "4.0.0"
+APP_VERSION = "4.0.1"
 
 # Alles wat de app bewaart, staat in de gebruikersmap (AppData\Local).
 # Een Store-app (MSIX) mag niet in zijn eigen installatiemap schrijven.
